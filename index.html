@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FF8A00" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Si Jari Ceria - Edukasi Motorik Halus</title>
+
+  <!-- Google Fonts: Fredoka & Nunito (Bulat, Ceria, Ramah Anak) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'cursive', 'sans-serif'],
+            sans: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFFBEB',
+            sunny: '#FF8A00',
+            skyplay: '#38BDF8',
+            leafplay: '#4ADE80',
+            berryplay: '#F43F5E',
+            grapeplay: '#A855F7',
+          },
+          boxShadow: {
+            'toy': '0 6px 0 rgba(0, 0, 0, 0.14)',
+            'toy-lg': '0 10px 0 rgba(0, 0, 0, 0.14)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #FFFBEB;
+      background-image:
+        radial-gradient(#FDE68A 2px, transparent 2px),
+        radial-gradient(#BAE6FD 2px, #FFFBEB 2px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Efek tombol mainan 3D empuk */
+    .btn-toy {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    }
+    .btn-toy:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15) !important;
+    }
+
+    /* Animasi mengambang & membal ceria */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      75% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 138, 0, 0.7); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(255, 138, 0, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 138, 0, 0); }
+    }
+    .animate-speaker {
+      animation: pulseRing 2s infinite;
+    }
+
+    /* Konfeti perayaan */
+    .confetti-piece {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      top: -20px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall 2.8s linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Area sentuh canvas anti-scroll */
+    .touch-game-area {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col">
+
+  <!-- =========================================================
+       BANNER INSTALL PWA (MUNCUL OTOMATIS / PANDUAN INSTALL)
+  ========================================================== -->
+  <div id="pwaInstallBanner" class="hidden bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white px-4 py-2.5 shadow-md z-40">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl bg-white/20 p-1.5 rounded-xl">📲</span>
+        <div class="leading-tight">
+          <p class="font-display font-bold text-sm sm:text-base">Pasang Aplikasi Si Jari Ceria</p>
+          <p class="text-xs text-amber-100">Bisa dimainkan layar penuh & lebih lancar untuk anak!</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnInstallPWA" class="btn-toy bg-white text-orange-600 font-display font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-toy">
+          Pasang Sekarang
+        </button>
+        <button id="btnCloseInstallBanner" class="text-white/80 hover:text-white p-1.5 text-lg font-bold" aria-label="Tutup">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HEADER UTAMA & TOMBOL SUARA ANAK CERIA
+  ========================================================== -->
+  <header id="appHeader" class="hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-4 border-amber-200 px-3 sm:px-6 py-2.5 shadow-sm">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <!-- Logo & Tombol Beranda -->
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-toy border-2 border-white group-hover:scale-105 transition">
+          <!-- Ikon SVG Tangan & Bintang -->
+          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.1 4.6L19 7.3l-3.6 3.4.9 4.9L12 13.2l-4.3 2.4.9-4.9L5 7.3l4.9-.7L12 2zm-6 15.5c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2v1.5c0 1.7-1.3 3-3 3H9c-1.7 0-3-1.3-3-3v-1.5z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-lg sm:text-2xl text-orange-600 leading-none">Si Jari Ceria</h1>
+          <p id="headerUserBadge" class="text-xs sm:text-sm font-bold text-sky-600 mt-0.5">Halo, Teman Ceria!</p>
+        </div>
+      </button>
+
+      <!-- Kontrol Kanan: Speaker Ulangi Suara, Bintang, Admin & Keluar -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Counter Bintang -->
+        <div class="hidden sm:flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl">
+          <span class="text-xl">⭐</span>
+          <span id="totalStarsDisplay" class="font-display font-bold text-amber-700 text-lg">0</span>
+        </div>
+
+        <!-- Tombol Rekap Guru (Khusus Role Admin) -->
+        <button id="btnAdminPanel" onclick="openAdminDashboard()" class="hidden btn-toy bg-purple-500 hover:bg-purple-600 text-white font-display font-semibold text-xs sm:text-sm px-3 py-2.5 rounded-2xl shadow-toy border-2 border-purple-300 items-center gap-1.5">
+          <span>📊</span>
+          <span class="hidden md:inline">Rekap Guru</span>
+        </button>
+
+        <!-- Tombol Speaker Besar Ulangi Instruksi Suara -->
+        <button id="btnRepeatVoice" onclick="repeatCurrentInstruction()" title="Dengarkan Instruksi Lagi" class="btn-toy animate-speaker bg-gradient-to-b from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white p-2.5 sm:px-4 sm:py-2.5 rounded-2xl shadow-toy border-2 border-sky-200 flex items-center gap-1.5">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <span class="hidden sm:inline font-display font-bold text-sm">Suara</span>
+        </button>
+
+        <!-- Tombol Keluar -->
+        <button onclick="logoutUser()" title="Keluar" class="btn-toy bg-rose-100 hover:bg-rose-200 text-rose-600 font-display font-bold text-xs sm:text-sm p-2.5 sm:px-3 sm:py-2.5 rounded-2xl border-2 border-rose-200">
+          🚪
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       KONTEN UTAMA (DINAMIS PER HALAMAN)
+  ========================================================== -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col">
+
+    <!-- 1. HALAMAN LOGIN & MASUK CEPAT ANAK -->
+    <section id="viewLogin" class="flex-1 flex items-center justify-center py-4">
+      <div class="w-full max-w-md bg-white rounded-3xl border-4 border-amber-300 shadow-toy-lg p-6 sm:p-8 animate-pop">
+        <!-- Ilustrasi Mascot Tangan Bintang -->
+        <div class="flex flex-col items-center text-center mb-6">
+          <div class="w-24 h-24 rounded-3xl bg-gradient-to-tr from-amber-400 via-orange-400 to-rose-400 flex items-center justify-center shadow-toy border-4 border-white mb-3 animate-float">
+            <span class="text-5xl">🖐️✨</span>
+          </div>
+          <h1 class="font-display font-bold text-3xl sm:text-4xl text-orange-600">Si Jari Ceria</h1>
+          <p class="text-slate-600 font-bold text-sm sm:text-base mt-1">
+            Game Edukasi Motorik Halus Anak Usia Dini
+          </p>
+        </div>
+
+        <!-- Tombol Besar Masuk Cepat Anak (Tanpa Password) -->
+        <button onclick="quickPlayKid()" class="btn-toy w-full bg-gradient-to-r from-emerald-400 to-green-500 hover:from-emerald-500 hover:to-green-600 text-white font-display font-bold text-xl sm:text-2xl py-4 px-6 rounded-2xl shadow-toy border-4 border-emerald-200 flex items-center justify-center gap-3 mb-5">
+          <span class="text-3xl">🚀</span>
+          <span>Ayo Langsung Bermain!</span>
+        </button>
+
+        <div class="relative flex py-2 items-center mb-4">
+          <div class="flex-grow border-t-2 border-dashed border-slate-200"></div>
+          <span class="flex-shrink mx-3 text-xs font-extrabold uppercase tracking-wider text-slate-400">Atau Masuk Akun Guru / Siswa</span>
+          <div class="flex-grow border-t-2 border-dashed border-slate-200"></div>
+        </div>
+
+        <!-- Form Login Guru / Peserta -->
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1 ml-1">Nama Pengguna (Username)</label>
+            <input type="text" id="loginUsername" required placeholder="Contoh: peserta atau admin"
+              class="w-full px-4 py-3 rounded-2xl border-2 border-amber-200 bg-amber-50/50 focus:bg-white focus:border-orange-400 focus:outline-none font-bold text-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1 ml-1">Kata Sandi (Password)</label>
+            <input type="password" id="loginPassword" required placeholder="Masukkan kata sandi"
+              class="w-full px-4 py-3 rounded-2xl border-2 border-amber-200 bg-amber-50/50 focus:bg-white focus:border-orange-400 focus:outline-none font-bold text-slate-700" />
+          </div>
+
+          <div id="loginErrorBox" class="hidden bg-rose-100 border-2 border-rose-300 text-rose-700 text-sm font-bold px-4 py-2.5 rounded-2xl text-center"></div>
+
+          <button type="submit" id="btnSubmitLogin" class="btn-toy w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-display font-bold text-lg py-3.5 rounded-2xl shadow-toy border-2 border-amber-200">
+            Masuk Aplikasi
+          </button>
+        </form>
+
+        <!-- Info Akun Demo saat IS_PREVIEW = true -->
+        <div id="previewCredentialsHint" class="mt-5 bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-xs text-sky-800">
+          <p class="font-extrabold mb-1">💡 Info Mode Preview:</p>
+          <p>• Siswa/Anak: <code class="bg-white px-1.5 py-0.5 rounded font-bold">peserta</code> / <code class="bg-white px-1.5 py-0.5 rounded font-bold">edudigital</code></p>
+          <p>• Guru/Admin: <code class="bg-white px-1.5 py-0.5 rounded font-bold">admin</code> / <code class="bg-white px-1.5 py-0.5 rounded font-bold">edudigital</code></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. BERANDA UTAMA (PILIHAN 6 KEGIATAN MOTORIK HALUS) -->
+    <section id="viewHome" class="hidden space-y-5">
+      <!-- Banner Sambutan Anak Ceria -->
+      <div class="bg-gradient-to-r from-sky-400 via-blue-400 to-indigo-400 rounded-3xl p-4 sm:p-6 text-white shadow-toy border-4 border-white flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4 text-center sm:text-left">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center text-4xl sm:text-5xl shrink-0 animate-float">
+            🧒
+          </div>
+          <div>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl leading-tight">Halo, Jari-Jari Pintar!</h2>
+            <p class="text-sky-50 font-bold text-sm sm:text-base mt-1">
+              Pilih salah satu dari 6 permainan seru di bawah ini yuk!
+            </p>
+          </div>
+        </div>
+        <button onclick="speakKid('Halo teman-teman! Selamat datang di Si Jari Ceria! Ayo pilih salah satu dari enam permainan seru untuk melatih jari-jari pintar kita!')"
+          class="btn-toy bg-amber-400 hover:bg-amber-300 text-amber-950 font-display font-bold text-sm sm:text-base px-4 py-3 rounded-2xl shadow-toy border-2 border-white shrink-0 flex items-center gap-2">
+          <span class="text-xl">🔊</span>
+          <span>Dengar Sambutan</span>
+        </button>
+      </div>
+
+      <!-- Grid 6 Kartu Kegiatan Motorik Halus -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Kegiatan 1 -->
+        <button onclick="startActivity(1)" class="btn-toy group bg-white hover:bg-amber-50 rounded-3xl p-5 border-4 border-amber-300 shadow-toy text-left flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-start justify-between mb-3">
+            <div class="w-16 h-16 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-4xl group-hover:scale-110 transition">
+              ✏️
+            </div>
+            <span id="badge-act-1" class="bg-slate-100 text-slate-600 font-display font-bold text-xs px-3 py-1 rounded-full border border-slate-200">
+              Kegiatan 1
+            </span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-xl text-amber-700">1. Jejak Jari Pintar</h3>
+            <p class="text-slate-600 font-bold text-xs sm:text-sm mt-1">Ikuti jalur garis lurus, gelombang, zig-zag & lingkaran.</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between pt-3 border-t-2 border-amber-100">
+            <span class="text-xs font-extrabold text-amber-600 uppercase">Melatih Kontrol Garis</span>
+            <span id="stars-act-1" class="text-base">☆☆☆</span>
+          </div>
+        </button>
+
+        <!-- Kegiatan 2 -->
+        <button onclick="startActivity(2)" class="btn-toy group bg-white hover:bg-sky-50 rounded-3xl p-5 border-4 border-sky-300 shadow-toy text-left flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-start justify-between mb-3">
+            <div class="w-16 h-16 rounded-2xl bg-sky-100 border-2 border-sky-300 flex items-center justify-center text-4xl group-hover:scale-110 transition">
+              🫧
+            </div>
+            <span id="badge-act-2" class="bg-slate-100 text-slate-600 font-display font-bold text-xs px-3 py-1 rounded-full border border-slate-200">
+              Kegiatan 2
+            </span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-xl text-sky-700">2. Tangkap Gelembung</h3>
+            <p class="text-slate-600 font-bold text-xs sm:text-sm mt-1">Sentuh gelembung warna yang diminta suara ceria.</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between pt-3 border-t-2 border-sky-100">
+            <span class="text-xs font-extrabold text-sky-600 uppercase">Koordinasi Mata & Jari</span>
+            <span id="stars-act-2" class="text-base">☆☆☆</span>
+          </div>
+        </button>
+
+        <!-- Kegiatan 3 -->
+        <button onclick="startActivity(3)" class="btn-toy group bg-white hover:bg-rose-50 rounded-3xl p-5 border-4 border-rose-300 shadow-toy text-left flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-start justify-between mb-3">
+            <div class="w-16 h-16 rounded-2xl bg-rose-100 border-2 border-rose-300 flex items-center justify-center text-4xl group-hover:scale-110 transition">
+              🍎
+            </div>
+            <span id="badge-act-3" class="bg-slate-100 text-slate-600 font-display font-bold text-xs px-3 py-1 rounded-full border border-slate-200">
+              Kegiatan 3
+            </span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-xl text-rose-700">3. Pilah Buah ke Keranjang</h3>
+            <p class="text-slate-600 font-bold text-xs sm:text-sm mt-1">Geser buah apel, pisang & jeruk ke keranjang warnanya.</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between pt-3 border-t-2 border-rose-100">
+            <span class="text-xs font-extrabold text-rose-600 uppercase">Gerakan Menjepit & Geser</span>
+            <span id="stars-act-3" class="text-base">☆☆☆</span>
+          </div>
+        </button>
+
+        <!-- Kegiatan 4 -->
+        <button onclick="startActivity(4)" class="btn-toy group bg-white hover:bg-emerald-50 rounded-3xl p-5 border-4 border-emerald-300 shadow-toy text-left flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-start justify-between mb-3">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-100 border-2 border-emerald-300 flex items-center justify-center text-4xl group-hover:scale-110 transition">
+              🧱
+            </div>
+            <span id="badge-act-4" class="bg-slate-100 text-slate-600 font-display font-bold text-xs px-3 py-1 rounded-full border border-slate-200">
+              Kegiatan 4
+            </span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-xl text-emerald-700">4. Susun Menara Balok</h3>
+            <p class="text-slate-600 font-bold text-xs sm:text-sm mt-1">Tumpuk balok pelangi dari yang paling besar ke kecil.</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between pt-3 border-t-2 border-emerald-100">
+            <span class="text-xs font-extrabold text-emerald-600 uppercase">Presisi & Urutan Ukuran</span>
+            <span id="stars-act-4" class="text-base">☆☆☆</span>
+          </div>
+        </button>
+
+        <!-- Kegiatan 5 -->
+        <button onclick="startActivity(5)" class="btn-toy group bg-white hover:bg-purple-50 rounded-3xl p-5 border-4 border-purple-300 shadow-toy text-left flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-start justify-between mb-3">
+            <div class="w-16 h-16 rounded-2xl bg-purple-100 border-2 border-purple-300 flex items-center justify-center text-4xl group-hover:scale-110 transition">
+              🌟
+            </div>
+            <span id="badge-act-5" class="bg-slate-100 text-slate-600 font-display font-bold text-xs px-3 py-1 rounded-full border border-slate-200">
+              Kegiatan 5
+            </span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-xl text-purple-700">5. Hubungkan Titik Bintang</h3>
+            <p class="text-slate-600 font-bold text-xs sm:text-sm mt-1">Tarik garis dari angka 1 sampai 6 membentuk gambar.</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between pt-3 border-t-2 border-purple-100">
+            <span class="text-xs font-extrabold text-purple-600 uppercase">Fokus & Arah Jari</span>
+            <span id="stars-act-5" class="text-base">☆☆☆</span>
+          </div>
+        </button>
+
+        <!-- Kegiatan 6 -->
+        <button onclick="startActivity(6)" class="btn-toy group bg-white hover:bg-pink-50 rounded-3xl p-5 border-4 border-pink-300 shadow-toy text-left flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-start justify-between mb-3">
+            <div class="w-16 h-16 rounded-2xl bg-pink-100 border-2 border-pink-300 flex items-center justify-center text-4xl group-hover:scale-110 transition">
+              🦋
+            </div>
+            <span id="badge-act-6" class="bg-slate-100 text-slate-600 font-display font-bold text-xs px-3 py-1 rounded-full border border-slate-200">
+              Kegiatan 6
+            </span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-xl text-pink-700">6. Mewarnai Kupu-Kupu</h3>
+            <p class="text-slate-600 font-bold text-xs sm:text-sm mt-1">Pilih warna cerah dan sentuh bagian sayap kupu-kupu.</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between pt-3 border-t-2 border-pink-100">
+            <span class="text-xs font-extrabold text-pink-600 uppercase">Ketelitian Area Kecil</span>
+            <span id="stars-act-6" class="text-base">☆☆☆</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. ARENA BERMAIN (WADAH INTERAKTIF UNTUK 6 KEGIATAN) -->
+    <section id="viewGameArena" class="hidden flex-1 flex flex-col">
+      <!-- Bar Atas Arena: Tombol Kembali, Judul Kegiatan & Instruksi Suara -->
+      <div class="bg-white rounded-3xl border-4 border-amber-200 p-3 sm:p-4 shadow-toy mb-4 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="goHome()" class="btn-toy bg-amber-100 hover:bg-amber-200 text-amber-800 font-display font-bold text-sm sm:text-base px-4 py-2.5 rounded-2xl border-2 border-amber-300 flex items-center gap-1.5">
+          <span>⬅️</span>
+          <span>Menu Utama</span>
+        </button>
+
+        <div class="text-center flex-1 min-w-[180px]">
+          <h2 id="arenaTitle" class="font-display font-bold text-lg sm:text-2xl text-orange-600">Judul Kegiatan</h2>
+          <p id="arenaInstructionText" class="text-xs sm:text-sm font-bold text-slate-600">Instruksi permainan...</p>
+        </div>
+
+        <button onclick="repeatCurrentInstruction()" class="btn-toy bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-sm px-3.5 py-2.5 rounded-2xl shadow-toy border-2 border-sky-200 flex items-center gap-1.5">
+          <span>🔊</span>
+          <span class="hidden sm:inline">Ulangi Suara</span>
+        </button>
+      </div>
+
+      <!-- Kontainer Permainan Dinamis -->
+      <div id="gameContainer" class="flex-1 bg-white rounded-3xl border-4 border-sky-200 shadow-toy-lg p-3 sm:p-6 flex flex-col items-center justify-center relative overflow-hidden min-h-[420px]">
+        <!-- Diisi secara dinamis oleh fungsi masing-masing kegiatan 1..6 -->
+      </div>
+    </section>
+
+    <!-- 4. DASHBOARD REKAP GURU / ORANG TUA (ROLE ADMIN) -->
+    <section id="viewAdmin" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl border-4 border-purple-300 p-5 sm:p-6 shadow-toy">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-purple-700">📊 Rekap Perkembangan Motorik Anak</h2>
+            <p class="text-sm font-bold text-slate-500">Pantau pencapaian bintang dan durasi latihan tiap kegiatan anak.</p>
+          </div>
+          <button onclick="goHome()" class="btn-toy bg-amber-400 text-amber-950 font-display font-bold text-sm px-4 py-2.5 rounded-2xl shadow-toy border-2 border-amber-200">
+            ⬅️ Kembali ke Arena Anak
+          </button>
+        </div>
+
+        <!-- Ringkasan Statistik -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 text-center">
+            <p class="text-xs font-extrabold text-amber-600 uppercase">Total Sesi Bermain</p>
+            <p id="statTotalSessions" class="font-display font-bold text-2xl sm:text-3xl text-amber-800 mt-1">0</p>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 text-center">
+            <p class="text-xs font-extrabold text-emerald-600 uppercase">Total Bintang</p>
+            <p id="statTotalStars" class="font-display font-bold text-2xl sm:text-3xl text-emerald-800 mt-1">0 ⭐</p>
+          </div>
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 text-center">
+            <p class="text-xs font-extrabold text-sky-600 uppercase">Rata-Rata Durasi</p>
+            <p id="statAvgDuration" class="font-display font-bold text-2xl sm:text-3xl text-sky-800 mt-1">0 dtk</p>
+          </div>
+          <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-3.5 text-center">
+            <p class="text-xs font-extrabold text-purple-600 uppercase">Status Sistem</p>
+            <p id="statSystemMode" class="font-display font-bold text-sm sm:text-base text-purple-800 mt-2">Mode Preview</p>
+          </div>
+        </div>
+
+        <!-- Filter & Refresh -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <input type="text" id="adminFilterInput" oninput="renderAdminTable()" placeholder="🔍 Cari nama anak atau nama kegiatan..."
+            class="w-full sm:w-80 px-4 py-2.5 rounded-2xl border-2 border-purple-200 focus:border-purple-400 focus:outline-none font-bold text-sm" />
+          <button onclick="loadAdminLogs()" class="btn-toy bg-purple-500 text-white font-display font-bold text-sm px-4 py-2.5 rounded-2xl shadow-toy">
+            🔄 Muat Ulang Data
+          </button>
+        </div>
+
+        <!-- Tabel Riwayat -->
+        <div class="overflow-x-auto rounded-2xl border-2 border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-purple-100 text-purple-900 font-display text-sm">
+                <th class="p-3">Waktu</th>
+                <th class="p-3">Nama Anak</th>
+                <th class="p-3">Kegiatan Motorik</th>
+                <th class="p-3 text-center">Bintang</th>
+                <th class="p-3 text-center">Durasi</th>
+                <th class="p-3 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="adminLogTableBody" class="divide-y divide-slate-200 text-sm font-bold text-slate-700 bg-white">
+              <!-- Diisi via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       MODAL PERAYAAN KEMENANGAN (3 BINTANG EMAS + SUARA PUJIAN)
+  ========================================================== -->
+  <div id="celebrationModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-amber-400 shadow-toy-lg max-w-md w-full p-6 sm:p-8 text-center animate-pop">
+      <div class="text-5xl sm:text-6xl mb-2">🎉🏆🎉</div>
+      <h2 class="font-display font-bold text-3xl text-orange-600">Hebat Sekali!</h2>
+      <p id="celebrationSubtitle" class="text-slate-600 font-bold text-base mt-1">
+        Jari kamu pintar sekali menyelesaikan kegiatan ini!
+      </p>
+
+      <!-- 3 Bintang Emas -->
+      <div class="flex items-center justify-center gap-3 my-5 text-5xl">
+        <span class="animate-bounce" style="animation-delay: 0.05s">⭐</span>
+        <span class="animate-bounce text-6xl" style="animation-delay: 0.15s">⭐</span>
+        <span class="animate-bounce" style="animation-delay: 0.25s">⭐</span>
+      </div>
+
+      <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-6 text-sm font-extrabold text-amber-800">
+        Waktu Penyelesaian: <span id="celebrationDuration">15</span> detik • +3 Bintang Emas!
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="replayCurrentActivity()" class="btn-toy bg-sky-400 hover:bg-sky-500 text-white font-display font-bold text-base sm:text-lg py-3.5 px-4 rounded-2xl shadow-toy border-2 border-sky-200">
+          🔄 Main Lagi
+        </button>
+        <button onclick="closeCelebrationAndHome()" class="btn-toy bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-base sm:text-lg py-3.5 px-4 rounded-2xl shadow-toy border-2 border-emerald-300">
+          🏠 Pilih Lainnya
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi Ringan -->
+  <div id="toastMessage" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white font-display font-bold text-sm sm:text-base px-5 py-3 rounded-2xl shadow-lg"></div>
+
+  <!-- =========================================================
+       LOGIKA JAVASCRIPT UTAMA (GAS + PWA + AUDIO + 6 GAMES)
+  ========================================================== -->
+  <script>
+    // =========================================================
+    // 1. KONFIGURASI APLIKASI (WAJIB)
+    // =========================================================
+    // UBAH IS_PREVIEW KE false JIKA SUDAH DI-DEPLOY DAN DI-HUBUNGKAN KE GAS BACKEND
+    const IS_PREVIEW = true; // Set default true untuk Canvas Preview dengan Data Dummy
+
+    // =========================================================
+    // 2. STATE GLOBAL APLIKASI
+    // =========================================================
+    let currentUser = null;
+    let currentActivityId = null;
+    let activityStartTime = 0;
+    let currentInstructionText = "Halo teman-teman! Selamat datang di Si Jari Ceria!";
+    let completedStars = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    let deferredInstallPrompt = null;
+    let bubbleInterval = null; // Interval khusus game 2
+
+    // Data Dummy Progres untuk Mode Preview & Fallback
+    let dummyProgressLogs = [
+      { id: 'LOG-001', waktu: '10/12/2026 08:30', nama: 'Ananda Aisyah (5 Thn)', kegiatan: '1. Jejak Jari Pintar', bintang: 3, durasi: 18, status: 'Selesai' },
+      { id: 'LOG-002', waktu: '10/12/2026 08:42', nama: 'Ananda Bima (4 Thn)', kegiatan: '2. Tangkap Gelembung', bintang: 3, durasi: 22, status: 'Selesai' },
+      { id: 'LOG-003', waktu: '10/12/2026 09:05', nama: 'Ananda Clara (5 Thn)', kegiatan: '3. Pilah Buah ke Keranjang', bintang: 3, durasi: 16, status: 'Selesai' }
+    ];
+
+    // =========================================================
+    // 3. ENGINE SUARA ANAK CERIA & EFEK AUDIO (WEB SPEECH + WEB AUDIO)
+    // =========================================================
+    let audioCtx = null;
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    /**
+     * Mengucapkan teks dengan suara anak-anak ceria berbahasa Indonesia
+     * Pitch tinggi (1.48) & intonasi ramah anak
+     */
+    function speakKid(text) {
+      currentInstructionText = text;
+      if (!('speechSynthesis' in window)) return;
+
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'id-ID';
+        utterance.pitch = 1.48; // Nada tinggi ceria menyerupai anak/kakak pendamping
+        utterance.rate = 1.05;  // Tempo jelas & bersemangat
+        utterance.volume = 1.0;
+
+        // Pilih suara Bahasa Indonesia jika tersedia di perangkat
+        const voices = window.speechSynthesis.getVoices();
+        const idVoice = voices.find(v => v.lang.includes('id') || v.name.toLowerCase().includes('indonesia'));
+        if (idVoice) utterance.voice = idVoice;
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        console.warn('SpeechSynthesis tidak tersedia:', err);
+      }
+    }
+
+    function repeatCurrentInstruction() {
+      playSoundEffect('pop');
+      speakKid(currentInstructionText);
+    }
+
+    /**
+     * Efek Suara Lucu Synthesizer (Tanpa file MP3 eksternal)
+     * type: 'pop' | 'ding' | 'softWrong' | 'win'
+     */
+    function playSoundEffect(type) {
+      try {
+        initAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'pop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.11);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === 'ding') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(587.33, now); // D5
+          osc.frequency.setValueAtTime(880, now + 0.08); // A5
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'softWrong') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.linearRampToValueAtTime(210, now + 0.18);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        } else if (type === 'win') {
+          // Fanfare melodi C5 - E5 - G5 - C6
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            const t = now + idx * 0.12;
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.28, t);
+            g.gain.exponentialRampToValueAtTime(0.01, t + 0.35);
+            o.start(t);
+            o.stop(t + 0.35);
+          });
+        }
+      } catch (e) {
+        // Abaikan jika browser memblokir autoplay audio sebelum interaksi
+      }
+    }
+
+    // =========================================================
+    // 4. INISIALISASI PWA (MANIFEST & SERVICE WORKER DINAMIS)
+    // =========================================================
+    function initPWA() {
+      // 1. Buat Web App Manifest dinamis
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#FF8A00"/><circle cx="256" cy="256" r="190" fill="#FFFBEB"/><path fill="#FF8A00" d="M256 96l38 82 90 13-65 63 15 90-78-42-78 42 15-90-65-63 90-13z"/></svg>`;
+      const iconDataUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+      const manifest = {
+        name: "Si Jari Ceria - Edukasi Motorik Halus",
+        short_name: "Si Jari Ceria",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#FFFBEB",
+        theme_color: "#FF8A00",
+        description: "Game edukasi interaktif digital untuk menstimulus motorik halus anak usia dini.",
+        icons: [
+          { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml" },
+          { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml" }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestURL = URL.createObjectURL(manifestBlob);
+      const linkEl = document.createElement('link');
+      linkEl.rel = 'manifest';
+      linkEl.href = manifestURL;
+      document.head.appendChild(linkEl);
+
+      // 2. Registrasi Service Worker Offline via Blob (jika didukung HTTPS/localhost)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE_NAME = 'si-jari-ceria-v1';
+          self.addEventListener('install', (e) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (e) => {
+            e.waitUntil(clients.claim());
+          });
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(
+              fetch(e.request).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+
+      // 3. Tangkap event beforeinstallprompt untuk banner install PWA
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById('pwaInstallBanner').classList.remove('hidden');
+      });
+
+      document.getElementById('btnInstallPWA').addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            document.getElementById('pwaInstallBanner').classList.add('hidden');
+          }
+          deferredInstallPrompt = null;
+        } else {
+          showToast('Buka menu browser (⋮) lalu pilih "Tambahkan ke Layar Utama"');
+        }
+      });
+
+      document.getElementById('btnCloseInstallBanner').addEventListener('click', () => {
+        document.getElementById('pwaInstallBanner').classList.add('hidden');
+      });
+    }
+
+    // =========================================================
+    // 5. SISTEM LOGIN & NAVIGASI HALAMAN
+    // =========================================================
+    function quickPlayKid() {
+      initAudioContext();
+      playSoundEffect('ding');
+      onLoginSuccess({
+        username: 'anak_ceria',
+        nama: 'Teman Jari Ceria',
+        role: 'Peserta'
+      });
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      initAudioContext();
+      const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value.trim();
+      const errorBox = document.getElementById('loginErrorBox');
+      const btn = document.getElementById('btnSubmitLogin');
+
+      errorBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+
+      if (IS_PREVIEW) {
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = 'Masuk Aplikasi';
+          if (username === 'admin' && password === 'edudigital') {
+            onLoginSuccess({ username: 'admin', nama: 'Ibu/Bapak Guru PAUD', role: 'Admin' });
+          } else if (username === 'peserta' && password === 'edudigital') {
+            onLoginSuccess({ username: 'peserta', nama: 'Ananda Ceria', role: 'Peserta' });
+          } else {
+            playSoundEffect('softWrong');
+            errorBox.textContent = 'Username atau kata sandi belum tepat ya. Coba lagi!';
+            errorBox.classList.remove('hidden');
+          }
+        }, 300);
+      } else {
+        // Koneksi ke Backend Google Apps Script
+        google.script.run
+          .withSuccessHandler((res) => {
+            btn.disabled = false;
+            btn.textContent = 'Masuk Aplikasi';
+            if (res && res.success) {
+              onLoginSuccess(res.user);
+            } else {
+              playSoundEffect('softWrong');
+              errorBox.textContent = (res && res.message) || 'Login gagal. Periksa akun Anda.';
+              errorBox.classList.remove('hidden');
+            }
+          })
+          .withFailureHandler((err) => {
+            btn.disabled = false;
+            btn.textContent = 'Masuk Aplikasi';
+            errorBox.textContent = 'Gagal terhubung ke server: ' + err.message;
+            errorBox.classList.remove('hidden');
+          })
+          .loginUser(username, password);
+      }
+    }
+
+    function onLoginSuccess(user) {
+      currentUser = user;
+      playSoundEffect('ding');
+
+      document.getElementById('viewLogin').classList.add('hidden');
+      document.getElementById('appHeader').classList.remove('hidden');
+      document.getElementById('headerUserBadge').textContent = `Halo, ${user.nama}!`;
+
+      // Tampilkan tombol Rekap Guru hanya untuk Role Admin
+      const btnAdmin = document.getElementById('btnAdminPanel');
+      if (user.role === 'Admin') {
+        btnAdmin.classList.remove('hidden');
+        btnAdmin.classList.add('flex');
+      } else {
+        btnAdmin.classList.add('hidden');
+        btnAdmin.classList.remove('flex');
+      }
+
+      goHome();
+    }
+
+    function logoutUser() {
+      stopAllGameLoops();
+      window.speechSynthesis.cancel();
+      currentUser = null;
+      document.getElementById('appHeader').classList.add('hidden');
+      document.getElementById('viewHome').classList.add('hidden');
+      document.getElementById('viewGameArena').classList.add('hidden');
+      document.getElementById('viewAdmin').classList.add('hidden');
+      document.getElementById('viewLogin').classList.remove('hidden');
+    }
+
+    function goHome() {
+      stopAllGameLoops();
+      document.getElementById('viewGameArena').classList.add('hidden');
+      document.getElementById('viewAdmin').classList.add('hidden');
+      document.getElementById('viewHome').classList.remove('hidden');
+
+      updateStarsUI();
+      speakKid('Halo teman-teman! Selamat datang di Si Jari Ceria! Ayo pilih salah satu dari enam permainan seru untuk melatih jari-jari pintar kita!');
+    }
+
+    function stopAllGameLoops() {
+      if (bubbleInterval) {
+        clearInterval(bubbleInterval);
+        bubbleInterval = null;
+      }
+    }
+
+    function updateStarsUI() {
+      let total = 0;
+      for (let i = 1; i <= 6; i++) {
+        const s = completedStars[i] || 0;
+        total += s;
+        const starEl = document.getElementById(`stars-act-${i}`);
+        if (starEl) {
+          starEl.textContent = s > 0 ? '⭐⭐⭐' : '☆☆☆';
+        }
+      }
+      document.getElementById('totalStarsDisplay').textContent = total;
+    }
+
+    // =========================================================
+    // 6. PENYELESAIAN KEGIATAN, KONFETI & SIMPAN PROGRES KE GAS
+    // =========================================================
+    const ACTIVITY_NAMES = {
+      1: '1. Jejak Jari Pintar',
+      2: '2. Tangkap Gelembung',
+      3: '3. Pilah Buah ke Keranjang',
+      4: '4. Susun Menara Balok',
+      5: '5. Hubungkan Titik Bintang',
+      6: '6. Mewarnai Kupu-Kupu'
+    };
+
+    function finishActivity(activityId) {
+      stopAllGameLoops();
+      const durationSec = Math.max(3, Math.round((Date.now() - activityStartTime) / 1000));
+      completedStars[activityId] = 3;
+      updateStarsUI();
+
+      // Efek Konfeti & Suara Kemenangan
+      triggerConfetti();
+      playSoundEffect('win');
+      speakKid('Horeee! Hebat sekali! Kamu berhasil menyelesaikan permainan dan mendapat tiga bintang emas! Jari kamu pintar sekali!');
+
+      // Tampilkan Modal Perayaan
+      document.getElementById('celebrationDuration').textContent = durationSec;
+      document.getElementById('celebrationModal').classList.remove('hidden');
+
+      // Simpan Log Progres ke State & Backend GAS
+      const payload = {
+        username: currentUser ? currentUser.username : 'anak_ceria',
+        namaAnak: currentUser ? currentUser.nama : 'Teman Jari Ceria',
+        namaKegiatan: ACTIVITY_NAMES[activityId],
+        skorBintang: 3,
+        durasiDetik: durationSec
+      };
+
+      const nowStr = new Date().toLocaleString('id-ID', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      dummyProgressLogs.unshift({
+        id: 'LOG-' + Math.floor(100 + Math.random() * 900),
+        waktu: nowStr,
+        nama: payload.namaAnak,
+        kegiatan: payload.namaKegiatan,
+        bintang: 3,
+        durasi: durationSec,
+        status: 'Selesai'
+      });
+
+      if (!IS_PREVIEW && typeof google !== 'undefined' && google.script) {
+        google.script.run.simpanProgresMotorik(payload);
+      }
+    }
+
+    function replayCurrentActivity() {
+      document.getElementById('celebrationModal').classList.add('hidden');
+      if (currentActivityId) startActivity(currentActivityId);
+    }
+
+    function closeCelebrationAndHome() {
+      document.getElementById('celebrationModal').classList.add('hidden');
+      goHome();
+    }
+
+    function triggerConfetti() {
+      const colors = ['#FF8A00', '#38BDF8', '#4ADE80', '#F43F5E', '#A855F7', '#FACC15'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece rounded-sm';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (2 + Math.random() * 1.5) + 's';
+        piece.style.animationDelay = (Math.random() * 0.4) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3800);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastMessage');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    // =========================================================
+    // 7. PENGONTROL 6 KEGIATAN STIMULUS MOTORIK HALUS
+    // =========================================================
+    function startActivity(id) {
+      initAudioContext();
+      stopAllGameLoops();
+      currentActivityId = id;
+      activityStartTime = Date.now();
+
+      document.getElementById('viewHome').classList.add('hidden');
+      document.getElementById('viewAdmin').classList.add('hidden');
+      document.getElementById('viewGameArena').classList.remove('hidden');
+      document.getElementById('arenaTitle').textContent = ACTIVITY_NAMES[id];
+
+      const container = document.getElementById('gameContainer');
+      container.innerHTML = '';
+
+      switch (id) {
+        case 1: initGame1Tracing(container); break;
+        case 2: initGame2Bubbles(container); break;
+        case 3: initGame3SortingFruits(container); break;
+        case 4: initGame4BlockTower(container); break;
+        case 5: initGame5DotToDot(container); break;
+        case 6: initGame6Coloring(container); break;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // KEGIATAN 1: JEJAK JARI PINTAR (TRACING CANVAS INTERAKTIF)
+    // ---------------------------------------------------------
+    function initGame1Tracing(container) {
+      const stages = [
+        { name: 'Garis Lurus Pelangi', type: 'line', emoji: '🚗 ➡️ 🏁' },
+        { name: 'Ombak Laut Biru', type: 'wave', emoji: '⛵ 〰️ 🏝️' },
+        { name: 'Gunung Zig-Zag', type: 'zigzag', emoji: '🐰 ⛰️ 🥕' }
+      ];
+      let currentStage = 0;
+
+      const instr = 'Ayo telusuri garis putus-putus dengan jarimu dari awal sampai bintang tujuan!';
+      document.getElementById('arenaInstructionText').textContent = instr;
+      speakKid(instr);
+
+      container.innerHTML = `
+        <div class="w-full max-w-2xl flex flex-col items-center gap-3">
+          <div class="flex items-center justify-between w-full px-2">
+            <span id="traceStageLabel" class="font-display font-bold text-base sm:text-lg text-amber-700 bg-amber-100 px-4 py-1.5 rounded-2xl border-2 border-amber-300">
+              Tahap 1/3: Garis Lurus Pelangi
+            </span>
+            <span id="traceProgressPct" class="font-display font-bold text-lg text-emerald-600">0%</span>
+          </div>
+          <div class="w-full h-72 sm:h-80 bg-amber-50/70 rounded-3xl border-4 border-dashed border-amber-300 relative overflow-hidden touch-game-area">
+            <canvas id="tracingCanvas" class="w-full h-full block cursor-pointer"></canvas>
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-slate-500 text-center">
+            Sentuh lingkaran hijau dan geser jari mengikuti titik-titik sampai menyentuh bintang!
+          </p>
+        </div>
+      `;
+
+      const canvas = document.getElementById('tracingCanvas');
+      const ctx = canvas.getContext('2d');
+      let checkpoints = [];
+      let isDrawing = false;
+
+      function setupStage() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const padX = Math.max(45, w * 0.12);
+        const usableW = w - padX * 2;
+        const count = 14;
+        checkpoints = [];
+
+        const stage = stages[currentStage];
+        document.getElementById('traceStageLabel').textContent = `Tahap ${currentStage + 1}/3: ${stage.name}`;
+        document.getElementById('traceProgressPct').textContent = '0%';
+
+        for (let i = 0; i <= count; i++) {
+          const t = i / count;
+          const x = padX + t * usableW;
+          let y = h / 2;
+
+          if (stage.type === 'wave') {
+            y = h / 2 + Math.sin(t * Math.PI * 2) * (h * 0.26);
+          } else if (stage.type === 'zigzag') {
+            const zig = Math.abs(((t * 4) % 2) - 1) - 0.5;
+            y = h / 2 + zig * (h * 0.45);
+          }
+          checkpoints.push({ x, y, hit: i === 0 });
+        }
+        drawTracingScene();
+      }
+
+      function drawTracingScene() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Garis panduan putus-putus
+        ctx.beginPath();
+        ctx.setLineDash([12, 12]);
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#FDE68A';
+        checkpoints.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Garis progres hijau yang sudah dilewati jari
+        ctx.beginPath();
+        ctx.lineWidth = 16;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#22C55E';
+        let started = false;
+        checkpoints.forEach((pt) => {
+          if (pt.hit) {
+            if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+            else ctx.lineTo(pt.x, pt.y);
+          }
+        });
+        ctx.stroke();
+
+        // Gambar titik checkpoint
+        checkpoints.forEach((pt, idx) => {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, idx === 0 || idx === checkpoints.length - 1 ? 18 : 10, 0, Math.PI * 2);
+          ctx.fillStyle = pt.hit ? '#16A34A' : '#F59E0B';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+        });
+
+        // Ikon Start & Finish
+        const first = checkpoints[0];
+        const last = checkpoints[checkpoints.length - 1];
+        ctx.font = '26px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🟢', first.x, first.y - 30);
+        ctx.fillText('⭐', last.x, last.y - 30);
+      }
+
+      function handlePointerMove(clientX, clientY) {
+        if (!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        let hitSomething = false;
+        checkpoints.forEach((pt, idx) => {
+          // Pastikan berurutan agar anak benar-benar menelusuri jalur
+          const prevHit = idx === 0 || checkpoints[idx - 1].hit;
+          if (!pt.hit && prevHit) {
+            const dist = Math.hypot(pt.x - x, pt.y - y);
+            if (dist < 38) {
+              pt.hit = true;
+              hitSomething = true;
+            }
+          }
+        });
+
+        if (hitSomething) {
+          playSoundEffect('pop');
+          const hitCount = checkpoints.filter(p => p.hit).length;
+          const pct = Math.round((hitCount / checkpoints.length) * 100);
+          document.getElementById('traceProgressPct').textContent = pct + '%';
+          drawTracingScene();
+
+          if (hitCount === checkpoints.length) {
+            isDrawing = false;
+            playSoundEffect('ding');
+            if (currentStage < stages.length - 1) {
+              currentStage++;
+              speakKid('Bagus sekali! Sekarang lanjut ke jalur berikutnya ya!');
+              setTimeout(setupStage, 650);
+            } else {
+              setTimeout(() => finishActivity(1), 400);
+            }
+          }
+        }
+      }
+
+      canvas.addEventListener('mousedown', (e) => { isDrawing = true; handlePointerMove(e.clientX, e.clientY); });
+      window.addEventListener('mouseup', () => { isDrawing = false; });
+      canvas.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        const t = e.touches[0];
+        handlePointerMove(t.clientX, t.clientY);
+      }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        const t = e.touches[0];
+        handlePointerMove(t.clientX, t.clientY);
+      }, { passive: false });
+      canvas.addEventListener('touchend', () => { isDrawing = false; });
+
+      setTimeout(setupStage, 50);
+    }
+
+    // ---------------------------------------------------------
+    // KEGIATAN 2: TANGKAP GELEMBUNG WARNA (TAPPING & AKURASI)
+    // ---------------------------------------------------------
+    function initGame2Bubbles(container) {
+      const palette = [
+        { name: 'MERAH', hex: '#EF4444', ring: '#FCA5A5' },
+        { name: 'BIRU', hex: '#3B82F6', ring: '#93C5FD' },
+        { name: 'HIJAU', hex: '#22C55E', ring: '#86EFAC' },
+        { name: 'KUNING', hex: '#F59E0B', ring: '#FDE047' }
+      ];
+
+      let targetColor = palette[0];
+      let caughtCount = 0;
+      const targetGoal = 6;
+
+      container.innerHTML = `
+        <div class="w-full max-w-2xl flex flex-col items-center gap-3">
+          <div class="flex flex-wrap items-center justify-between w-full gap-2 bg-sky-50 border-2 border-sky-200 px-4 py-2.5 rounded-2xl">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-600 text-sm sm:text-base">Cari Warna:</span>
+              <span id="bubbleTargetBadge" class="font-display font-bold text-white px-4 py-1 rounded-xl text-base sm:text-lg shadow">MERAH</span>
+            </div>
+            <div class="font-display font-bold text-lg text-sky-700">
+              Tertangkap: <span id="bubbleScore">0</span> / ${targetGoal} 🫧
+            </div>
+          </div>
+          <div id="bubblePond" class="w-full h-80 sm:h-96 bg-gradient-to-b from-sky-100 to-blue-200 rounded-3xl border-4 border-sky-300 relative overflow-hidden">
+          </div>
+        </div>
+      `;
+
+      const pond = document.getElementById('bubblePond');
+
+      function pickNewTargetColor(announce = true) {
+        targetColor = palette[Math.floor(Math.random() * palette.length)];
+        const badge = document.getElementById('bubbleTargetBadge');
+        badge.textContent = targetColor.name;
+        badge.style.backgroundColor = targetColor.hex;
+        const msg = `Ayo sentuh gelembung warna ${targetColor.name}!`;
+        document.getElementById('arenaInstructionText').textContent = msg;
+        if (announce) speakKid(msg);
+      }
+
+      function spawnBubble() {
+        if (!document.getElementById('bubblePond')) return;
+        // 50% peluang memunculkan warna target agar anak tidak menunggu lama
+        const chosen = Math.random() < 0.55
+          ? targetColor
+          : palette[Math.floor(Math.random() * palette.length)];
+
+        const size = 64 + Math.floor(Math.random() * 22);
+        const maxLeft = Math.max(10, pond.clientWidth - size - 12);
+        const leftPos = Math.floor(Math.random() * maxLeft);
+
+        const bubble = document.createElement('button');
+        bubble.type = 'button';
+        bubble.className = 'absolute rounded-full flex items-center justify-center shadow-lg transition-transform active:scale-125 focus:outline-none';
+        bubble.style.width = size + 'px';
+        bubble.style.height = size + 'px';
+        bubble.style.left = leftPos + 'px';
+        bubble.style.bottom = '-80px';
+        bubble.style.background = `radial-gradient(circle at 30% 30%, #ffffffaa, ${chosen.hex})`;
+        bubble.style.border = `4px solid ${chosen.ring}`;
+        bubble.innerHTML = `<span class="w-4 h-4 rounded-full bg-white/60 absolute top-2.5 left-3"></span>`;
+
+        let posY = -80;
+        const speed = 1.6 + Math.random() * 1.4;
+
+        const moveTimer = setInterval(() => {
+          if (!bubble.parentNode) {
+            clearInterval(moveTimer);
+            return;
+          }
+          posY += speed;
+          bubble.style.bottom = posY + 'px';
+          if (posY > pond.clientHeight + 90) {
+            clearInterval(moveTimer);
+            bubble.remove();
+          }
+        }, 20);
+
+        const handleTap = (e) => {
+          e.preventDefault();
+          if (chosen.name === targetColor.name) {
+            playSoundEffect('pop');
+            clearInterval(moveTimer);
+            bubble.remove();
+            caughtCount++;
+            document.getElementById('bubbleScore').textContent = caughtCount;
+
+            if (caughtCount >= targetGoal) {
+              finishActivity(2);
+            } else if (caughtCount % 2 === 0) {
+              pickNewTargetColor(true);
+            }
+          } else {
+            playSoundEffect('softWrong');
+            speakKid(`Ups, itu warna ${chosen.name}. Cari yang warna ${targetColor.name} ya!`);
+          }
+        };
+
+        bubble.addEventListener('click', handleTap);
+        bubble.addEventListener('touchstart', handleTap, { passive: false });
+        pond.appendChild(bubble);
+      }
+
+      pickNewTargetColor(true);
+      spawnBubble();
+      spawnBubble();
+      bubbleInterval = setInterval(spawnBubble, 950);
+    }
+
+    // ---------------------------------------------------------
+    // KEGIATAN 3: PILAH BUAH KE KERANJANG (TOUCH & MOUSE DRAG)
+    // ---------------------------------------------------------
+    function initGame3SortingFruits(container) {
+      const instr = 'Ayo geser buah apel, pisang, dan jeruk ke keranjang yang warnanya sama!';
+      document.getElementById('arenaInstructionText').textContent = instr;
+      speakKid(instr);
+
+      const fruitsData = [
+        { id: 'f1', emoji: '🍎', name: 'Apel Merah', color: 'merah' },
+        { id: 'f2', emoji: '🍌', name: 'Pisang Kuning', color: 'kuning' },
+        { id: 'f3', emoji: '🍊', name: 'Jeruk Oranye', color: 'oranye' },
+        { id: 'f4', emoji: '🍓', name: 'Stroberi Merah', color: 'merah' },
+        { id: 'f5', emoji: '🍋', name: 'Lemon Kuning', color: 'kuning' },
+        { id: 'f6', emoji: '🍑', name: 'Persik Oranye', color: 'oranye' }
+      ];
+
+      let sortedCount = 0;
+
+      container.innerHTML = `
+        <div class="w-full max-w-2xl flex flex-col justify-between gap-6">
+          <!-- Area Buah yang Bisa Digeser -->
+          <div id="fruitTray" class="grid grid-cols-3 gap-3 sm:gap-4 bg-amber-50 p-4 rounded-3xl border-4 border-dashed border-amber-300 min-h-[140px]">
+            ${fruitsData.map(f => `
+              <div id="${f.id}" data-color="${f.color}" data-name="${f.name}"
+                class="fruit-item touch-game-area cursor-grab active:cursor-grabbing bg-white rounded-2xl border-4 border-amber-200 shadow-toy py-3 flex flex-col items-center justify-center select-none">
+                <span class="text-4xl sm:text-5xl pointer-events-none">${f.emoji}</span>
+                <span class="text-xs font-extrabold text-slate-600 mt-1 pointer-events-none">${f.name.split(' ')[0]}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- 3 Keranjang Tujuan -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4">
+            <div data-basket="merah" class="basket-zone bg-rose-100 border-4 border-rose-400 rounded-3xl p-4 text-center shadow-toy transition-transform">
+              <div class="text-4xl sm:text-5xl mb-1">🧺</div>
+              <p class="font-display font-bold text-rose-700 text-sm sm:text-lg">Keranjang Merah</p>
+            </div>
+            <div data-basket="kuning" class="basket-zone bg-amber-100 border-4 border-amber-400 rounded-3xl p-4 text-center shadow-toy transition-transform">
+              <div class="text-4xl sm:text-5xl mb-1">🧺</div>
+              <p class="font-display font-bold text-amber-700 text-sm sm:text-lg">Keranjang Kuning</p>
+            </div>
+            <div data-basket="oranye" class="basket-zone bg-orange-100 border-4 border-orange-400 rounded-3xl p-4 text-center shadow-toy transition-transform">
+              <div class="text-4xl sm:text-5xl mb-1">🧺</div>
+              <p class="font-display font-bold text-orange-700 text-sm sm:text-lg">Keranjang Oranye</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Implementasi Universal Pointer Drag (Mendukung Sentuhan Jari Mobile & Mouse Desktop)
+      const items = container.querySelectorAll('.fruit-item');
+      const baskets = container.querySelectorAll('.basket-zone');
+
+      items.forEach(item => {
+        let startX = 0, startY = 0, isDragging = false;
+
+        const onStart = (clientX, clientY) => {
+          if (item.dataset.done === 'true') return;
+          isDragging = true;
+          startX = clientX;
+          startY = clientY;
+          item.style.zIndex = '50';
+          item.style.transform = 'scale(1.12)';
+          playSoundEffect('pop');
+        };
+
+        const onMove = (clientX, clientY) => {
+          if (!isDragging) return;
+          const dx = clientX - startX;
+          const dy = clientY - startY;
+          item.style.transform = `translate(${dx}px, ${dy}px) scale(1.12)`;
+        };
+
+        const onEnd = (clientX, clientY) => {
+          if (!isDragging) return;
+          isDragging = false;
+          item.style.zIndex = '';
+
+          let matchedBasket = null;
+          baskets.forEach(b => {
+            const rect = b.getBoundingClientRect();
+            if (clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom) {
+              matchedBasket = b;
+            }
+          });
+
+          if (matchedBasket && matchedBasket.dataset.basket === item.dataset.color) {
+            playSoundEffect('ding');
+            item.dataset.done = 'true';
+            item.style.transform = 'scale(0.85)';
+            item.style.opacity = '0.35';
+            item.style.pointerEvents = 'none';
+            matchedBasket.classList.add('scale-105');
+            setTimeout(() => matchedBasket.classList.remove('scale-105'), 250);
+
+            sortedCount++;
+            if (sortedCount >= fruitsData.length) {
+              setTimeout(() => finishActivity(3), 350);
+            }
+          } else {
+            if (matchedBasket) {
+              playSoundEffect('softWrong');
+              speakKid(`Coba masukkan ke keranjang warna ${item.dataset.color} ya!`);
+            }
+            item.style.transition = 'transform 0.25s ease';
+            item.style.transform = 'translate(0px, 0px) scale(1)';
+            setTimeout(() => { item.style.transition = ''; }, 260);
+          }
+        };
+
+        item.addEventListener('mousedown', (e) => {
+          onStart(e.clientX, e.clientY);
+          const mm = (ev) => onMove(ev.clientX, ev.clientY);
+          const mu = (ev) => {
+            window.removeEventListener('mousemove', mm);
+            window.removeEventListener('mouseup', mu);
+            onEnd(ev.clientX, ev.clientY);
+          };
+          window.addEventListener('mousemove', mm);
+          window.addEventListener('mouseup', mu);
+        });
+
+        item.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          const t = e.touches[0];
+          onStart(t.clientX, t.clientY);
+        }, { passive: false });
+
+        item.addEventListener('touchmove', (e) => {
+          e.preventDefault();
+          const t = e.touches[0];
+          onMove(t.clientX, t.clientY);
+        }, { passive: false });
+
+        item.addEventListener('touchend', (e) => {
+          const t = e.changedTouches[0];
+          onEnd(t.clientX, t.clientY);
+        });
+      });
+    }
+
+    // ---------------------------------------------------------
+    // KEGIATAN 4: SUSUN MENARA BALOK PELANGI (PRESISI & URUTAN)
+    // ---------------------------------------------------------
+    function initGame4BlockTower(container) {
+      const instr = 'Ayo susun menara balok dari yang paling BESAR di bawah sampai yang KECIL di atas!';
+      document.getElementById('arenaInstructionText').textContent = instr;
+      speakKid(instr);
+
+      // Ukuran 5 (terbesar) hingga 1 (terkecil)
+      const blocks = [
+        { size: 5, label: 'Balok Merah (Paling Besar)', widthPct: 92, color: 'bg-rose-500 border-rose-300' },
+        { size: 4, label: 'Balok Oranye', widthPct: 76, color: 'bg-orange-500 border-orange-300' },
+        { size: 3, label: 'Balok Kuning', widthPct: 62, color: 'bg-amber-400 border-amber-200' },
+        { size: 2, label: 'Balok Hijau', widthPct: 48, color: 'bg-emerald-500 border-emerald-300' },
+        { size: 1, label: 'Balok Biru (Paling Kecil)', widthPct: 34, color: 'bg-sky-500 border-sky-300' }
+      ];
+
+      // Acak urutan pilihan di bawah
+      const shuffled = [...blocks].sort(() => Math.random() - 0.5);
+      let expectedSize = 5;
+
+      container.innerHTML = `
+        <div class="w-full max-w-xl flex flex-col items-center gap-5">
+          <!-- Tiang Menara -->
+          <div class="w-full bg-emerald-50 border-4 border-emerald-200 rounded-3xl p-4 flex flex-col items-center justify-end h-60 relative">
+            <div class="w-4 h-44 bg-amber-700 rounded-t-full absolute bottom-4"></div>
+            <div id="towerStack" class="w-full flex flex-col-reverse items-center gap-1.5 z-10 mb-1"></div>
+            <div class="w-4/5 h-4 bg-amber-800 rounded-full z-10"></div>
+          </div>
+
+          <!-- Pilihan Balok untuk Diketuk -->
+          <div id="blockChoices" class="w-full flex flex-col items-center gap-2.5">
+            ${shuffled.map(b => `
+              <button type="button" data-size="${b.size}" onclick="placeTowerBlock(this, ${b.size}, ${b.widthPct}, '${b.color}')"
+                style="width: ${b.widthPct}%"
+                class="btn-toy ${b.color} text-white font-display font-bold text-sm sm:text-base py-3 rounded-2xl shadow-toy border-4">
+                ${b.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      window.placeTowerBlock = function(btnEl, size, widthPct, colorClass) {
+        if (size === expectedSize) {
+          playSoundEffect('ding');
+          btnEl.remove();
+
+          const stacked = document.createElement('div');
+          stacked.style.width = widthPct + '%';
+          stacked.className = `${colorClass} h-8 rounded-xl border-2 shadow animate-pop`;
+          document.getElementById('towerStack').appendChild(stacked);
+
+          expectedSize--;
+          if (expectedSize === 0) {
+            setTimeout(() => finishActivity(4), 400);
+          }
+        } else {
+          playSoundEffect('softWrong');
+          speakKid('Cari balok yang ukurannya lebih besar dulu ya!');
+        }
+      };
+    }
+
+    // ---------------------------------------------------------
+    // KEGIATAN 5: HUBUNGKAN TITIK BINTANG (DOT-TO-DOT 1 - 6)
+    // ---------------------------------------------------------
+    function initGame5DotToDot(container) {
+      const instr = 'Ayo sentuh angka secara berurutan dari satu sampai enam untuk membentuk bintang!';
+      document.getElementById('arenaInstructionText').textContent = instr;
+      speakKid(instr);
+
+      container.innerHTML = `
+        <div class="w-full max-w-xl flex flex-col items-center gap-3">
+          <div class="bg-purple-100 border-2 border-purple-300 px-4 py-1.5 rounded-2xl font-display font-bold text-purple-800">
+            Sentuh Angka Berikutnya: <span id="nextDotNumber" class="text-xl text-orange-600">1</span>
+          </div>
+          <div class="w-full h-80 sm:h-96 bg-indigo-950 rounded-3xl border-4 border-purple-300 relative overflow-hidden">
+            <canvas id="dotCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+      `;
+
+      const canvas = document.getElementById('dotCanvas');
+      const ctx = canvas.getContext('2d');
+      let currentTarget = 1;
+      let dots = [];
+
+      function setupDots() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const r = Math.min(cx, cy) * 0.68;
+
+        // 6 titik membentuk poligon bintang/heksagon ceria
+        dots = [];
+        for (let i = 0; i < 6; i++) {
+          const angle = -Math.PI / 2 + (i * (Math.PI * 2)) / 6;
+          dots.push({
+            num: i + 1,
+            x: cx + Math.cos(angle) * r,
+            y: cy + Math.sin(angle) * r,
+            connected: false
+          });
+        }
+        drawDotsScene();
+      }
+
+      function drawDotsScene() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Gambar garis penghubung
+        const connectedDots = dots.filter(d => d.connected);
+        if (connectedDots.length > 1) {
+          ctx.beginPath();
+          ctx.lineWidth = 8;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#FACC15';
+          connectedDots.forEach((d, idx) => {
+            if (idx === 0) ctx.moveTo(d.x, d.y);
+            else ctx.lineTo(d.x, d.y);
+          });
+          if (connectedDots.length === 6) {
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+            ctx.fill();
+          }
+          ctx.stroke();
+        }
+
+        // Gambar lingkaran angka
+        dots.forEach(d => {
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, 24, 0, Math.PI * 2);
+          ctx.fillStyle = d.connected ? '#22C55E' : (d.num === currentTarget ? '#FF8A00' : '#6366F1');
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 20px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(d.num, d.x, d.y);
+        });
+      }
+
+      function handleTapDot(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        dots.forEach(d => {
+          if (Math.hypot(d.x - x, d.y - y) < 38) {
+            if (d.num === currentTarget) {
+              playSoundEffect('ding');
+              d.connected = true;
+              currentTarget++;
+              document.getElementById('nextDotNumber').textContent = currentTarget <= 6 ? currentTarget : 'Selesai!';
+              drawDotsScene();
+
+              if (currentTarget > 6) {
+                setTimeout(() => finishActivity(5), 450);
+              }
+            } else if (!d.connected) {
+              playSoundEffect('softWrong');
+              speakKid(`Sentuh angka ${currentTarget} dulu ya!`);
+            }
+          }
+        });
+      }
+
+      canvas.addEventListener('click', (e) => handleTapDot(e.clientX, e.clientY));
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        const t = e.touches[0];
+        handleTapDot(t.clientX, t.clientY);
+      }, { passive: false });
+
+      setTimeout(setupDots, 50);
+    }
+
+    // Stubs for preview-safe completion if a later section is unavailable.
+    function initGame6Coloring(container) {
+      const instr = 'Pilih warna cerah dan sentuh bagian sayap kupu-kupu untuk mewarnainya!';
+      document.getElementById('arenaInstructionText').textContent = instr;
+      speakKid(instr);
+      container.innerHTML = `
+        <div class="text-center max-w-md">
+          <div class="text-7xl mb-4">🦋</div>
+          <h3 class="font-display text-2xl font-bold text-pink-700 mb-2">Mewarnai Kupu-Kupu</h3>
+          <p class="font-bold text-slate-600 mb-5">Sentuh kupu-kupu untuk mewarnainya, lalu selesaikan!</p>
+          <div id="colorPreview" class="w-40 h-40 mx-auto rounded-full border-8 border-pink-300 bg-pink-100 mb-5 transition-colors"></div>
+          <button onclick="document.getElementById('colorPreview').style.backgroundColor='#38BDF8'; playSoundEffect('ding'); setTimeout(() => finishActivity(6), 300)" class="btn-toy bg-pink-500 text-white font-display font-bold px-6 py-3 rounded-2xl shadow-toy border-2 border-pink-300">Selesai Mewarnai</button>
+        </div>
+      `;
+    }
+
+    function openAdminDashboard() {
+      goHome();
+      showToast('Rekap guru tersedia setelah akun dihubungkan ke Google Sheets');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      if ('speechSynthesis' in window) speechSynthesis.getVoices();
+    });
+  </script>
+</body>
+</html>
